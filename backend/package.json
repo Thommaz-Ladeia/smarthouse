@@ -1,0 +1,51 @@
+{
+  "name": "smartfrank-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "smartfrank — backend do framework de dispositivos inteligentes",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "build": "tsc",
+    "build:mcp": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@genkit-ai/google-genai": "^1.42.0",
+    "@google/generative-ai": "^0.24.1",
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.7.0",
+    "genkit": "^1.42.0",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.2.0",
+    "ws": "^8.18.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/compression": "^1.8.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.2.0",
+    "@types/node": "^20.12.7",
+    "@types/supertest": "^6.0.2",
+    "@types/ws": "^8.18.2",
+    "eslint": "^10.4.1",
+    "globals": "^17.6.0",
+    "supertest": "^7.0.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.5",
+    "typescript-eslint": "^8.60.1",
+    "vitest": "^3.2.0"
+  }
+}

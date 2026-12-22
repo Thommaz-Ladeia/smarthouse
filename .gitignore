@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+backend/data/*
+!backend/data/*.example.json
+!backend/data/.gitkeep
+.superpowers/

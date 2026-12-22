@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import compression from 'compression';
 import type { Container } from './container';
 import healthRoutes from './routes/health';
+import { realtimeRoutes } from './routes/realtime';
+import { alertsRoutes, historyRoutes } from './routes/history';
 
 const DEFAULT_ORIGINS = [
   'http://localhost:3001',
@@ -25,7 +27,7 @@ export function isOriginAllowed(origin: string): boolean {
   return list.includes('*') || list.includes(origin);
 }
 
-export function createApp(_c: Container): express.Express {
+export function createApp(c: Container): express.Express {
   const app = express();
   app.set('trust proxy', 1);
 
@@ -68,7 +70,12 @@ export function createApp(_c: Container): express.Express {
   app.use(cors(corsOptions));
   app.options('*', cors(corsOptions));
 
+  const jsonSmall = express.json({ limit: '200kb' });
+
   app.use('/health', healthRoutes);
+  app.use('/api/realtime', realtimeRoutes(c));
+  app.use('/api/alerts', jsonSmall, alertsRoutes(c));
+  app.use('/api/history', jsonSmall, historyRoutes(c));
 
   return app;
 }

@@ -7,7 +7,11 @@ import path from 'path';
 import { DeviceStore } from './core/deviceStore';
 import { DriverRegistry } from './core/driverRegistry';
 import { EventBus } from './core/eventBus';
-import { Executor } from './core/executor';
+import { Executor, zodToJsonSchema } from './core/executor';
+import { AlertsStore } from './core/alertsStore';
+import { HistoryStore } from './core/historyStore';
+import { SseHub } from './core/sseHub';
+import { z } from 'zod';
 import type { Driver, DriverContext } from './core/types';
 
 export interface ContainerOptions {
@@ -23,6 +27,9 @@ export interface Container {
   registry: DriverRegistry;
   ctx: DriverContext;
   executor: Executor;
+  alerts: AlertsStore;
+  history: HistoryStore;
+  sse: SseHub;
 }
 
 export function buildContainer(opts: ContainerOptions): Container {
@@ -38,5 +45,53 @@ export function buildContainer(opts: ContainerOptions): Container {
     log: (msg) => console.log(msg),
   };
   const executor = new Executor({ registry, store, ctx });
-  return { dataDir: opts.dataDir, events, store, registry, ctx, executor };
+  const alerts = new AlertsStore(path.join(opts.dataDir, 'alerts.json'), events);
+  const history = new HistoryStore(path.join(opts.dataDir, 'history.json'));
+  const sse = new SseHub();
+
+  // Estado → barramento → SSE + histórico
+  store.setOnChange((d) => events.emit('device_state', { deviceId: d.id, state: d.state }));
+  events.on('device_state', (p) => {
+    sse.broadcast('device_state', p);
+    for (const [metric, value] of Object.entries(p.state)) {
+      if (typeof value === 'number' || typeof value === 'boolean') history.record({ deviceId: p.deviceId, metric, value });
+    }
+  });
+  events.on('alert', (a) => sse.broadcast('alert', a));
+  events.on('presence', (p) => sse.broadcast('presence', p));
+  events.on('thought', (t) => sse.broadcast('thought', t));
+
+  executor.registerGenericTool(
+    {
+      name: 'devices_get_alerts_history',
+      description: 'Retorna o histórico recente de alertas (presença, emergências, eventos de dispositivos).',
+      kind: 'query',
+      inputSchema: zodToJsonSchema(z.object({ limit: z.number().int().min(1).max(200).optional() })),
+    },
+    async (args) => {
+      const list = alerts.list(Number(args.limit) || 20);
+      return { success: true, message: JSON.stringify(list, null, 2), data: list };
+    }
+  );
+  executor.registerGenericTool(
+    {
+      name: 'devices_query_history',
+      description: 'Consulta o histórico de estados dos dispositivos (filtros opcionais: deviceId, metric, hours).',
+      kind: 'query',
+      inputSchema: zodToJsonSchema(
+        z.object({ deviceId: z.string().optional(), metric: z.string().optional(), hours: z.number().positive().optional() })
+      ),
+    },
+    async (args) => {
+      const points = history.query({
+        deviceId: args.deviceId as string | undefined,
+        metric: args.metric as string | undefined,
+        sinceMs: args.hours ? Number(args.hours) * 3600_000 : 24 * 3600_000,
+      });
+      const tail = points.slice(-200);
+      return { success: true, message: `${points.length} ponto(s); últimos ${tail.length}: ${JSON.stringify(tail)}`, data: tail };
+    }
+  );
+
+  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse };
 }

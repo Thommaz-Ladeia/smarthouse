@@ -1,0 +1,4 @@
+{
+  "_comentario": "TVs são cadastradas como dispositivos (driver lg-webos) com ip, mac e clientKey no config. Este arquivo é só referência.",
+  "exemplo": { "ip": "192.168.0.50", "mac": "aa:bb:cc:dd:ee:ff", "clientKey": "preenchido_ao_parear" }
+}

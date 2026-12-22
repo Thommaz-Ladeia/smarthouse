@@ -5,9 +5,10 @@ import type { Driver } from '../core/types';
 import { exampleSwitch } from './example-switch';
 import { tuyaLight } from './tuya-light';
 import { tuyaCamera } from './tuya-camera';
+import { lgWebos } from './lg-webos';
 
 export function loadDrivers(env: NodeJS.ProcessEnv = process.env): Driver[] {
-  const drivers: Driver[] = [tuyaLight, tuyaCamera];
+  const drivers: Driver[] = [tuyaLight, tuyaCamera, lgWebos];
   if (env.SMARTFRANK_EXAMPLE_DRIVER === '1') drivers.push(exampleSwitch);
   return drivers;
 }

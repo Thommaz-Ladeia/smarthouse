@@ -33,7 +33,7 @@ export async function addDevice(body: NewDeviceInput): Promise<DeviceInstance> {
   return apiJson<DeviceInstance>(base(), post(body));
 }
 
-export async function updateDevice(id: string, body: Partial<Pick<DeviceInstance, 'name' | 'room' | 'tags' | 'config'>>): Promise<DeviceInstance> {
+export async function updateDevice(id: string, body: Partial<Pick<DeviceInstance, 'name' | 'room' | 'tags'>>): Promise<DeviceInstance> {
   return apiJson<DeviceInstance>(base(`/${encodeURIComponent(id)}`), { method: 'PATCH', body: JSON.stringify(body) });
 }
 

@@ -11,18 +11,25 @@ type Listener<K extends keyof EventMap> = (payload: EventMap[K]) => void;
 
 /** Barramento de eventos tipado e síncrono. Erros de um listener não afetam os demais. */
 export class EventBus {
-  private listeners: { [K in keyof EventMap]?: Set<Listener<K>> } = {};
+  private listeners = new Map<keyof EventMap, Set<(payload: unknown) => void>>();
 
   on<K extends keyof EventMap>(event: K, fn: Listener<K>): () => void {
-    const set = (this.listeners[event] ??= new Set()) as Set<Listener<K>>;
-    set.add(fn);
-    return () => set.delete(fn);
+    let set = this.listeners.get(event);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(event, set);
+    }
+    const wrapped = fn as (payload: unknown) => void;
+    set.add(wrapped);
+    return () => {
+      set.delete(wrapped);
+    };
   }
 
   emit<K extends keyof EventMap>(event: K, payload: EventMap[K]): void {
-    const set = this.listeners[event] as Set<Listener<K>> | undefined;
+    const set = this.listeners.get(event);
     if (!set) return;
-    for (const fn of set) {
+    for (const fn of [...set]) {
       try {
         fn(payload);
       } catch (err) {

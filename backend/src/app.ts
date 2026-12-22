@@ -10,6 +10,7 @@ import { authRoutes } from './routes/auth';
 import { requireAuth, requireAuthOrInternal, requireAuthOrQueryToken } from './middlewares/auth';
 import { devicesRoutes } from './routes/devices';
 import { mcpRoutes } from './routes/mcp';
+import { eventsRoutes } from './routes/events';
 
 const DEFAULT_ORIGINS = [
   'http://localhost:3001',
@@ -83,6 +84,7 @@ export function createApp(c: Container): express.Express {
   app.use('/api/history', requireAuth, jsonSmall, historyRoutes(c));
   app.use('/api/devices', requireAuth, jsonSmall, devicesRoutes(c));
   app.use('/api/mcp', requireAuthOrInternal, jsonSmall, mcpRoutes(c));
+  app.use('/api/events', requireAuthOrInternal, jsonSmall, eventsRoutes(c));
 
   // Rotas específicas de cada driver: /api/drivers/<type>/*
   // (autenticação fica a cargo do driver: rotas de mídia aceitam ?token=)

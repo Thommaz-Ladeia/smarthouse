@@ -12,6 +12,7 @@ import { AlertsStore } from './core/alertsStore';
 import { HistoryStore } from './core/historyStore';
 import { SseHub } from './core/sseHub';
 import { SnapshotStore } from './services/snapshots';
+import { LightAutoOff } from './services/lightAutoOff';
 import { z } from 'zod';
 import type { Driver, DriverContext } from './core/types';
 
@@ -32,6 +33,7 @@ export interface Container {
   history: HistoryStore;
   sse: SseHub;
   snapshots: SnapshotStore;
+  lights: LightAutoOff;
 }
 
 export function buildContainer(opts: ContainerOptions): Container {
@@ -99,7 +101,7 @@ export function buildContainer(opts: ContainerOptions): Container {
     }
   );
 
-  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots };
+  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots, lights: new LightAutoOff({ store, registry, executor }) };
 }
 
 /** Inicializa cada driver e sincroniza o estado dos dispositivos. Falha de um driver não derruba o boot. */

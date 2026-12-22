@@ -5,6 +5,7 @@ import path from 'path';
 import { createApp } from './app';
 import { loadDrivers } from './drivers';
 import { initDrivers } from './container';
+import { startPresenceService } from './services/presenceService';
 import { buildContainer } from './container';
 import { validateAuthEnv } from './services/userService';
 
@@ -22,5 +23,6 @@ const app = createApp(container);
 
 app.listen(port, async () => {
   console.log(`⚡ [SERVER] smartfrank rodando em http://localhost:${port}`);
+  startPresenceService(container, container.lights);
   await initDrivers(container);
 });

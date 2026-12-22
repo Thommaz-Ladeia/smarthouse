@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { loginUser } from '../services/userService';
 import { requireAuth, type AuthenticatedRequest } from '../middlewares/auth';
 

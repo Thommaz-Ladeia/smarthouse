@@ -12,3 +12,4 @@ backend/data/*
 !backend/data/*.example.json
 !backend/data/.gitkeep
 .superpowers/
+*.tsbuildinfo

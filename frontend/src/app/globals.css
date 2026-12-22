@@ -1,0 +1,615 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #09090b;
+  --foreground: #fafafa;
+}
+
+@theme inline {
+  --breakpoint-xs: 380px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-3xl: 0.75rem;
+  --radius-2xl: 0.625rem;
+  --radius-xl: 0.5rem;
+  --radius-lg: 0.375rem;
+  --radius-md: 0.25rem;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: dark;
+}
+
+html.light {
+  --background: #f8fafc;
+  --foreground: #09090b;
+  color-scheme: light;
+}
+
+html.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  color-scheme: dark;
+}
+
+/* Seleção de texto de alto contraste */
+::selection {
+  background-color: #2563eb !important; /* blue-600 */
+  color: #ffffff !important;
+}
+
+html.light ::selection {
+  background-color: #2563eb !important; /* blue-600 */
+  color: #ffffff !important;
+}
+
+html.dark ::selection {
+  background-color: #06b6d4 !important; /* cyan-500 */
+  color: #09090b !important;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+/* Utilitarios Mobile & Scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Previne zoom automático indesejado no iOS / Safari ao tocar em inputs */
+@media screen and (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Rolagem móvel ultra-suave sem rebotes nem saltos */
+#main-scroll-container {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Light Theme Overrides: fundo branco/cinza claro, bordas suaves e fontes pretas/cinza escuras */
+html.light body {
+  background-color: #f8fafc !important;
+  color: #09090b !important;
+}
+
+html.light header {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: #e2e8f0 !important; /* slate-200 cinza suave idêntico ao sidebar */
+}
+
+/* Borda divisória e caixas do perfil do usuário / administrador no top header */
+html.light header .border-l,
+html.light header .border-slate-200,
+html.light header .border-zinc-800 {
+  border-color: #e2e8f0 !important;
+}
+
+html.light header h1,
+html.light header [class*="text-zinc-100"],
+html.light header [class*="text-zinc-200"],
+html.light header [class*="text-white"],
+html.light header p.font-semibold,
+html.light header p.font-bold {
+  color: #000000 !important; /* preto absoluto no título e nome do administrador no modo claro */
+  font-weight: 800 !important;
+}
+
+html.light header p:not(.font-bold):not(.font-semibold) {
+  color: #0f172a !important; /* slate-900 quase preto no subtítulo no modo claro */
+  font-weight: 700 !important;
+}
+
+/* Garante títulos e nomes brancos e luminosos no modo escuro */
+html.dark header h1,
+html.dark header [class*="text-black"],
+html.dark header p.font-bold,
+html.dark header p.font-semibold {
+  color: #ffffff !important;
+}
+
+html.dark header p:not(.font-bold):not(.font-semibold) {
+  color: #a1a1aa !important; /* zinc-400 */
+}
+
+html.light aside {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 50%, #f8fafc 100%) !important;
+  border-color: #e2e8f0 !important; /* slate-200 idêntico ao topheader */
+  box-shadow: 4px 0 20px -2px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.dark aside {
+  background: #09090b !important;
+  border-color: rgba(39, 39, 42, 0.9) !important; /* zinc-800/90 */
+  box-shadow: none !important;
+}
+
+/* Divisórias da barra lateral mais claras */
+html.light aside .bg-zinc-800,
+html.light aside .border-zinc-800 {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Botão de colapsar / expandir da sidebar */
+html.light aside button[title*='Barra Lateral'] {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+html.light aside button[title*='Barra Lateral']:hover {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Caixa de status no rodapé da barra lateral */
+html.light aside .rounded-lg.bg-zinc-900 {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light aside .rounded-lg.bg-zinc-900 p.text-zinc-200 {
+  color: #0f172a !important;
+}
+
+html.light aside .rounded-lg.bg-zinc-900 p.text-zinc-400 {
+  color: #475569 !important;
+}
+
+/* Bordas cinza suave em todas as abas da barra lateral (exteriores e submenus) */
+html.light aside nav a {
+  border: 1px solid #e2e8f0 !important; /* slate-200 cinza claro e elegante */
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+  color: #1e293b !important;
+}
+
+html.light aside nav a:hover {
+  border-color: #cbd5e1 !important; /* slate-300 no hover */
+  background-color: #f8fafc !important;
+  color: #09090b !important;
+}
+
+/* Aba ativa principal ou de submenu com destaque azul suave e harmonioso */
+html.light aside nav a.bg-blue-500\/10,
+html.light aside .border-l-2 a.bg-zinc-800,
+html.light aside a.bg-zinc-800 {
+  background-color: #eff6ff !important; /* blue-50 */
+  border-color: #93c5fd !important; /* blue-300 */
+  color: #1d4ed8 !important; /* blue-700 */
+  font-weight: 700 !important;
+}
+
+/* Linha divisória da seção de Automação */
+html.light aside .border-l-2.border-zinc-800 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Fundo padrão do conteúdo de páginas e telas */
+html.light .bg-zinc-950,
+html.light .bg-\[\#09090b\],
+html.light .bg-zinc-950\/95,
+html.light .bg-zinc-950\/90,
+html.light [class*='bg-zinc-950'] {
+  background-color: #f8fafc !important;
+  color: #09090b;
+}
+
+/* Cards, seções e containers principais */
+html.light .bg-zinc-900,
+html.light .bg-zinc-900\/95,
+html.light .bg-zinc-900\/90,
+html.light .bg-zinc-900\/80,
+html.light .bg-zinc-900\/70,
+html.light .bg-zinc-900\/60,
+html.light .bg-zinc-900\/50,
+html.light .bg-zinc-900\/40,
+html.light .bg-zinc-900\/30,
+html.light [class*='bg-zinc-900'] {
+  background-color: #ffffff !important;
+  color: #09090b;
+}
+
+/* Elementos secundários, painéis aninhados e caixas de dados */
+html.light .bg-zinc-800,
+html.light .bg-zinc-800\/95,
+html.light .bg-zinc-800\/90,
+html.light .bg-zinc-800\/80,
+html.light .bg-zinc-800\/70,
+html.light .bg-zinc-800\/60,
+html.light .bg-zinc-800\/50,
+html.light .bg-zinc-800\/40,
+html.light [class*='bg-zinc-800'] {
+  background-color: #f1f5f9 !important;
+  color: #09090b;
+}
+
+/* Ajustes em fundos pretos residuais (exceto players de vídeo de câmera) */
+html.light div:not([data-camera-feed='true']):not(video):not(.camera-player-area).bg-black,
+html.light div:not([data-camera-feed='true']):not(video):not(.camera-player-area).bg-black\/85,
+html.light div:not([data-camera-feed='true']):not(video):not(.camera-player-area).bg-black\/80,
+html.light div:not([data-camera-feed='true']):not(video):not(.camera-player-area).bg-black\/65,
+html.light div:not([data-camera-feed='true']):not(video):not(.camera-player-area).bg-black\/60,
+html.light div:not([data-camera-feed='true']):not(video):not(.camera-player-area).bg-black\/50,
+html.light div:not([data-camera-feed='true']):not(video):not(.camera-player-area).bg-black\/30 {
+  background-color: #f1f5f9 !important;
+  color: #09090b !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Hovers para listas e botões */
+html.light .hover\:bg-zinc-900:hover,
+html.light .hover\:bg-zinc-900\/40:hover,
+html.light .hover\:bg-zinc-800:hover,
+html.light .hover\:bg-zinc-700:hover,
+html.light .hover\:bg-zinc-700\/80:hover {
+  background-color: #e2e8f0 !important;
+}
+
+/* Bordas universais no modo claro */
+html.light .border-zinc-800,
+html.light .border-zinc-800\/90,
+html.light .border-zinc-800\/80,
+html.light .border-zinc-800\/60,
+html.light .border-zinc-800\/50,
+html.light .border-zinc-700,
+html.light .border-zinc-700\/80,
+html.light .border-zinc-700\/60,
+html.light .border-zinc-600 {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .hover\:border-zinc-700:hover,
+html.light .hover\:border-zinc-600:hover {
+  border-color: #cbd5e1 !important;
+}
+
+/* TIPOGRAFIA: preto sólido e cinzas bem escuros para máxima legibilidade */
+html.light .text-white,
+html.light .text-zinc-100,
+html.light .text-zinc-200 {
+  color: #09090b !important; /* preto sólido */
+}
+
+html.light .text-zinc-300,
+html.light .text-zinc-400 {
+  color: #18181b !important; /* zinc-900 cinza escuro nítido */
+}
+
+html.light .text-zinc-500,
+html.light .text-zinc-600 {
+  color: #27272a !important; /* zinc-800 cinza escuro bem definido */
+}
+
+/* Manter texto branco APENAS onde o fundo é escuro/vibrante (botões primários e perigo) */
+html.light button.bg-blue-800,
+html.light button.bg-blue-600,
+html.light button.bg-blue-700,
+html.light button.bg-rose-600,
+html.light button.bg-emerald-600,
+html.light button.bg-cyan-600,
+html.light .bg-blue-600,
+html.light .bg-blue-700,
+html.light .bg-blue-800,
+html.light .bg-rose-600,
+html.light .bg-emerald-600,
+html.light .bg-cyan-600 {
+  color: #ffffff !important;
+}
+
+html.light button.bg-blue-800 *,
+html.light button.bg-blue-600 *,
+html.light button.bg-rose-600 *,
+html.light button.bg-emerald-600 * {
+  color: #ffffff !important;
+}
+
+/* PADRÃO DE BOTÕES NO MODO CLARO */
+/* Botão secundário / padrão */
+html.light button.bg-zinc-800,
+html.light button.bg-zinc-900,
+html.light .btn-secondary {
+  background-color: #ffffff !important;
+  color: #09090b !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+html.light button.bg-zinc-800:hover,
+html.light button.bg-zinc-900:hover {
+  background-color: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #09090b !important;
+}
+
+/* Botões sutis de perigo (danger-subtle / DESLIGAR em dispositivos e cards) */
+html.light .bg-rose-950\/60,
+html.light .bg-rose-950\/80,
+html.light .bg-rose-950\/50,
+html.light [class*='bg-rose-950'] {
+  background-color: #fee2e2 !important; /* red-100 suave e limpo */
+  color: #dc2626 !important; /* red-600 vibrante e legível */
+  border-color: #fca5a5 !important; /* red-300 */
+}
+
+html.light .bg-rose-950\/60 *,
+html.light .bg-rose-950\/50 *,
+html.light [class*='bg-rose-950'] * {
+  color: #dc2626 !important;
+}
+
+html.light .hover\:bg-rose-900\/60:hover,
+html.light .hover\:bg-rose-900\/80:hover {
+  background-color: #fecaca !important;
+}
+
+/* Botões sutis de sucesso (success-subtle / LIGAR em dispositivos e cards) */
+html.light .bg-emerald-950\/60,
+html.light .bg-emerald-950\/80,
+html.light .bg-emerald-950\/50,
+html.light [class*='bg-emerald-950'] {
+  background-color: #dcfce7 !important;
+  color: #16a34a !important;
+  border-color: #86efac !important;
+}
+
+html.light .bg-emerald-950\/60 *,
+html.light .bg-emerald-950\/50 *,
+html.light [class*='bg-emerald-950'] * {
+  color: #16a34a !important;
+}
+
+/* Ícones de dispositivos no modo claro: Lâmpadas, sensores, etc. */
+html.light .text-amber-400.bg-amber-500\/10,
+html.light .bg-amber-500\/15 {
+  background-color: #fef3c7 !important; /* amber-100 */
+  border-color: #fcd34d !important; /* amber-300 */
+  color: #d97706 !important; /* amber-600 */
+}
+
+html.light .text-amber-400.bg-amber-500\/10 svg,
+html.light .bg-amber-500\/15 svg,
+html.light .text-amber-400 {
+  color: #d97706 !important;
+}
+
+/* Botões de controle de Câmera: LED Status quando selecionado/ativo */
+html.light .bg-cyan-600\/30 {
+  background-color: #e0f2fe !important; /* sky-100 */
+  border-color: #0284c7 !important; /* sky-600 */
+  color: #0369a1 !important; /* sky-700 escuro e com alto contraste */
+}
+
+html.light .bg-cyan-600\/30 span,
+html.light .bg-cyan-600\/30 svg {
+  color: #0369a1 !important;
+}
+
+html.light .bg-cyan-600\/30 .bg-cyan-500\/30 {
+  background-color: #0284c7 !important; /* badge ON com azul sólido */
+  color: #ffffff !important;
+}
+
+/* Badges e pílulas coloridas com alto contraste no modo claro */
+html.light .bg-amber-950\/60,
+html.light .bg-amber-950\/80,
+html.light [class*='bg-amber-950'] {
+  background-color: #fef3c7 !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+html.light .bg-blue-950\/60,
+html.light .bg-blue-950\/80,
+html.light .bg-sky-950\/60,
+html.light .bg-cyan-950\/60,
+html.light [class*='bg-cyan-950'],
+html.light [class*='bg-sky-950'],
+html.light [class*='bg-blue-950'] {
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #bae6fd !important;
+}
+
+html.light .bg-purple-950\/60,
+html.light .bg-indigo-950\/60,
+html.light .bg-violet-950\/60,
+html.light [class*='bg-violet-950'],
+html.light [class*='bg-purple-950'],
+html.light [class*='bg-indigo-950'] {
+  background-color: #ede9fe !important;
+  color: #6d28d9 !important;
+  border-color: #ddd6fe !important;
+}
+
+/* Modais, drawers e painéis com backdrop */
+html.light [role='dialog'],
+html.light .shadow-2xl,
+html.light .shadow-xl {
+  box-shadow:
+    0 10px 25px -5px rgba(15, 23, 42, 0.08),
+    0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Backdrop escuro semi-transparente para modais continua escuro para foco */
+html.light .fixed.inset-0.bg-black\/80,
+html.light .fixed.inset-0.bg-black\/60,
+html.light .fixed.inset-0.bg-black\/85 {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* Barra de navegação inferior flutuante no mobile */
+html.light nav.fixed.lg\:hidden {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: #94a3b8 !important; /* slate-400 cinza mais escuro e nítido */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+html.light nav.fixed.lg\:hidden a span {
+  color: #334155 !important;
+}
+
+html.light nav.fixed.lg\:hidden a .bg-white\/15 {
+  background-color: #e2e8f0 !important;
+  border-color: #94a3b8 !important;
+}
+
+html.light nav.fixed.lg\:hidden a .text-white {
+  color: #09090b !important;
+}
+
+/* Área de pausa da Câmera no Modo Claro (evita tela preta na pausa/standby) */
+html.light .from-zinc-950.via-zinc-900.to-black {
+  background: linear-gradient(to bottom, #f1f5f9, #e2e8f0, #cbd5e1) !important;
+}
+
+html.light .bg-black\/65 {
+  background-color: rgba(241, 245, 249, 0.85) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+html.light .bg-black\/65 h4,
+html.light .bg-black\/65 p,
+html.light .from-zinc-950.via-zinc-900.to-black h3,
+html.light .from-zinc-950.via-zinc-900.to-black p {
+  color: #09090b !important;
+}
+
+/* Inputs, selects e formulários */
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Assistente e Comando de Voz no Modo Claro: texto escuro de alto contraste sobre fundos claros */
+html.light .text-cyan-400,
+html.light .text-cyan-300 {
+  color: #0369a1 !important; /* sky-700 / azul escuro legível em fundo claro */
+}
+
+html.dark .text-cyan-400 {
+  color: #22d3ee !important;
+}
+
+html.dark .text-cyan-300 {
+  color: #67e8f9 !important;
+}
+
+/* Switches & Toggles Universais: Design Redondinho (Pílula) e Knob Circular */
+button:has(.translate-x-0),
+button:has(.translate-x-5),
+button:has(.translate-x-6),
+button:has(.left-1),
+button:has(.left-7),
+div:has(> .translate-x-0),
+div:has(> .translate-x-5),
+div:has(> .translate-x-6) {
+  border-radius: 9999px !important;
+}
+
+button:has(.translate-x-0) > span,
+button:has(.translate-x-0) > div,
+button:has(.translate-x-5) > span,
+button:has(.translate-x-5) > div,
+button:has(.translate-x-6) > span,
+button:has(.translate-x-6) > div,
+button:has(.left-1) > div,
+button:has(.left-7) > div,
+div:has(> .translate-x-0) > .translate-x-0,
+div:has(> .translate-x-5) > .translate-x-5,
+div:has(> .translate-x-6) > .translate-x-6 {
+  border-radius: 9999px !important;
+}
+
+/* Switches & Toggles no Modo Claro */
+/* Base desativada do Switch */
+html.light button.bg-zinc-800,
+html.light button.bg-zinc-700,
+html.light div.bg-zinc-800:has(.translate-x-0),
+html.light div.bg-zinc-800:has(.translate-x-5),
+html.light div.bg-zinc-800:has(.translate-x-6),
+html.light div.bg-zinc-700:has(.translate-x-0) {
+  background-color: #cbd5e1 !important; /* slate-300 cinza visível e bem contrastado */
+  border-color: #94a3b8 !important; /* slate-400 */
+}
+
+/* Knob / Bolinha interna do switch desativado */
+html.light div:has(.translate-x-0) > .translate-x-0,
+html.light button:has(.translate-x-0) > .translate-x-0,
+html.light button:has(.left-1) > .left-1 {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Base ativada do Switch */
+html.light button.bg-cyan-500,
+html.light div.bg-cyan-500,
+html.light button.bg-emerald-500,
+html.light button.bg-amber-500,
+html.light button.bg-blue-600 {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Knob / Bolinha interna do switch ativado */
+html.light div:has(.translate-x-5) > .translate-x-5,
+html.light div:has(.translate-x-6) > .translate-x-6,
+html.light button:has(.translate-x-5) > .translate-x-5,
+html.light button:has(.translate-x-6) > .translate-x-6,
+html.light button:has(.left-7) > .left-7 {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35) !important;
+}
+
+

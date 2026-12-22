@@ -89,7 +89,7 @@ function ThinqSettings() {
         <Status ok={Boolean(cfg?.isConfigured)} />
       </div>
       <div className="grid grid-cols-[1fr_70px] gap-1.5">
-        <input className={input} placeholder="Personal Access Token (thinq.developer.lge.com)" type="password" value={patToken} onChange={e => setPat(e.target.value)} />
+        <input className={input} placeholder="Personal Access Token (connect-pat.lgthinq.com)" type="password" value={patToken} onChange={e => setPat(e.target.value)} />
         <input className={input} placeholder="País" maxLength={2} value={countryCode} onChange={e => setCountry(e.target.value)} />
       </div>
       <ActionButton onClick={save} busy={saving} disabled={patToken.trim().length < 10} variant="primary">

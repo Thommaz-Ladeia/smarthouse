@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tuya-light-luz-da-sala",
+    "driverType": "tuya-light",
+    "name": "Luz da Sala",
+    "room": "sala",
+    "tags": ["iluminacao"],
+    "config": { "tuyaDeviceId": "id_do_dispositivo_na_tuya" },
+    "state": {},
+    "online": true,
+    "lastUpdated": null
+  },
+  {
+    "id": "example-switch-tomada-do-quarto",
+    "driverType": "example-switch",
+    "name": "Tomada do Quarto",
+    "room": "quarto",
+    "config": {},
+    "state": { "isOn": false },
+    "online": true,
+    "lastUpdated": null
+  }
+]

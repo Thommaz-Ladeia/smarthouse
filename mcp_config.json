@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "smartfrank-devices": {
+      "command": "node",
+      "args": ["backend/dist/mcp-servers/devices/index.js"],
+      "env": {
+        "BACKEND_URL": "http://localhost:8080",
+        "INTERNAL_SECRET": "<igual ao INTERNAL_SECRET do backend/.env>"
+      }
+    },
+    "smartfrank-notifications": {
+      "command": "node",
+      "args": ["backend/dist/mcp-servers/notifications/index.js"],
+      "env": {
+        "BACKEND_URL": "http://localhost:8080",
+        "INTERNAL_SECRET": "<igual ao INTERNAL_SECRET do backend/.env>"
+      }
+    },
+    "smartfrank-vision": {
+      "command": "node",
+      "args": ["backend/dist/mcp-servers/vision/index.js"],
+      "env": {
+        "BACKEND_URL": "http://localhost:8080",
+        "INTERNAL_SECRET": "<igual ao INTERNAL_SECRET do backend/.env>",
+        "GEMINI_API_KEY": "<sua chave Gemini>",
+        "SMARTFRANK_DATA_DIR": "backend/data"
+      }
+    }
+  }
+}

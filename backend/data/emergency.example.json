@@ -1,0 +1,7 @@
+{
+  "phoneNumber": "+5500000000000",
+  "whatsappEnabled": false,
+  "phoneCallEnabled": false,
+  "activeChannel": "telegram",
+  "minSeverity": "critical"
+}

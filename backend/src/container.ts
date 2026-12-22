@@ -11,6 +11,7 @@ import { Executor, zodToJsonSchema } from './core/executor';
 import { AlertsStore } from './core/alertsStore';
 import { HistoryStore } from './core/historyStore';
 import { SseHub } from './core/sseHub';
+import { SnapshotStore } from './services/snapshots';
 import { z } from 'zod';
 import type { Driver, DriverContext } from './core/types';
 
@@ -30,6 +31,7 @@ export interface Container {
   alerts: AlertsStore;
   history: HistoryStore;
   sse: SseHub;
+  snapshots: SnapshotStore;
 }
 
 export function buildContainer(opts: ContainerOptions): Container {
@@ -37,12 +39,14 @@ export function buildContainer(opts: ContainerOptions): Container {
   const events = new EventBus();
   const store = new DeviceStore(path.join(opts.dataDir, 'devices.json'));
   const registry = new DriverRegistry();
+  const snapshots = new SnapshotStore(path.join(opts.dataDir, 'snapshots'));
   for (const d of opts.drivers ?? []) registry.register(d);
   const ctx: DriverContext = {
     store,
     events,
     dataDir: opts.dataDir,
     log: (msg) => console.log(msg),
+    snapshots,
   };
   const executor = new Executor({ registry, store, ctx });
   const alerts = new AlertsStore(path.join(opts.dataDir, 'alerts.json'), events);
@@ -93,7 +97,7 @@ export function buildContainer(opts: ContainerOptions): Container {
     }
   );
 
-  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse };
+  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots };
 }
 
 /** Inicializa cada driver e sincroniza o estado dos dispositivos. Falha de um driver não derruba o boot. */

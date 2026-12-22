@@ -49,7 +49,9 @@ node -e "console.log(require('bcryptjs').hashSync('sua_senha', 10))"
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # JWT_SECRET / INTERNAL_SECRET
 ```
 
-O login tem limite de 10 tentativas por IP a cada 15 minutos.
+O login tem limite de 10 tentativas por IP a cada 15 minutos. Atrás de um proxy reverso (nginx, Caddy), defina `TRUST_PROXY=1` para o limite usar o IP real do cliente; sem proxy, deixe vazio.
+
+> Um `INTERNAL_SECRET` com menos de 32 caracteres é ignorado, e o log de inicialização avisa. Nesse caso os clientes MCP externos recebem 401.
 
 ## Rodando
 

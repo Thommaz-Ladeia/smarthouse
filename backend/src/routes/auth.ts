@@ -13,7 +13,6 @@ export function authRoutes(): Router {
     message: { success: false, error: 'Muitas tentativas de login. Tente novamente em 15 minutos.' },
     standardHeaders: true,
     legacyHeaders: false,
-    validate: { xForwardedForHeader: false },
   });
 
   router.post('/login', loginLimiter, async (req: Request, res: Response) => {

@@ -38,7 +38,8 @@ export function isOriginAllowed(origin: string): boolean {
 
 export function createApp(c: Container): express.Express {
   const app = express();
-  app.set('trust proxy', 1);
+  // Só confie em X-Forwarded-For atrás de um proxy reverso (TRUST_PROXY=1); senão o IP do limite de login seria forjável.
+  if (process.env.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY);
 
   app.use(
     compression({

@@ -3,7 +3,7 @@ import type { DeviceStore } from './deviceStore';
 import type { DriverRegistry } from './driverRegistry';
 import { resolveDevice } from './resolveDevice';
 import { toolName } from './toolNames';
-import type { AnyZodObject, Capability, CapabilityResult, Driver, DriverContext } from './types';
+import type { AnyZodObject, Capability, CapabilityResult, DeviceInstance, Driver, DriverContext } from './types';
 
 export interface ToolDescriptor {
   name: string;
@@ -47,6 +47,12 @@ interface DriverTool {
  * Executa capacidades de drivers e ferramentas genéricas pelo nome da ferramenta.
  * Nunca lança: todo erro vira `{ success: false, message }` legível para a IA e para a UI.
  */
+function withoutConfig(device: DeviceInstance): Omit<DeviceInstance, 'config'> {
+  const rest: Partial<DeviceInstance> = { ...device };
+  delete rest.config;
+  return rest as Omit<DeviceInstance, 'config'>;
+}
+
 export class Executor {
   private generic = new Map<string, { desc: ToolDescriptor; handler: GenericToolHandler }>();
 
@@ -78,12 +84,17 @@ export class Executor {
       },
       async (args) => {
         const all = this.deps.store.list();
+        // `config` fica de fora: pode ter chaves de pareamento/IPs que não devem ir para o modelo nem para clientes MCP.
         if (!args.deviceId && !args.target) {
-          return { success: true, message: JSON.stringify(all, null, 2), data: all };
+          const pub = all.map(withoutConfig);
+          return { success: true, message: JSON.stringify(pub, null, 2), data: pub };
         }
-        const r = resolveDevice(all, { deviceId: args.deviceId as string, target: args.target as string });
+        const r = resolveDevice(all, { deviceId: args.deviceId as string, target: args.target as string }, {
+          knownRooms: all.map((d) => d.room ?? '').filter(Boolean),
+        });
         if (!r.ok) return { success: false, message: this.resolveMessage(r.reason, r.candidates.map((d) => d.name)) };
-        return { success: true, message: JSON.stringify(r.device, null, 2), data: r.device };
+        const pub = withoutConfig(r.device);
+        return { success: true, message: JSON.stringify(pub, null, 2), data: pub };
       }
     );
   }
@@ -136,7 +147,8 @@ export class Executor {
       };
 
       const devices = this.deps.store.list({ driverType: tool.driver.type });
-      const resolved = resolveDevice(devices, { deviceId, target });
+      const knownRooms = this.deps.store.list().map((d) => d.room ?? '').filter(Boolean);
+      const resolved = resolveDevice(devices, { deviceId, target }, { knownRooms });
       if (!resolved.ok) {
         return {
           success: false,

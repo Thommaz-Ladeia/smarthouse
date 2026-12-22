@@ -90,14 +90,13 @@ export function buildAiToolSpecs(c: Deps): AiToolSpec[] {
       inputSchema: obj(
         {
           program: { type: 'string', enum: Object.keys(ALLOWED_PROGRAMS) },
-          pathOrArgs: { type: 'string', description: 'Caminho de pasta (apenas para finder)' },
+          pathOrArgs: { type: 'string', description: 'Pasta existente a abrir (apenas para finder)' },
         },
         ['program']
       ),
       run: async (args) => {
         const program = String(args.program ?? '');
-        const ok = executeDesktopCommand(program, typeof args.pathOrArgs === 'string' ? args.pathOrArgs : '');
-        return { success: ok, message: ok ? `Aplicativo '${program}' aberto no computador.` : `Programa '${program}' não permitido.` };
+        return executeDesktopCommand(program, typeof args.pathOrArgs === 'string' ? args.pathOrArgs : '');
       },
     },
   ];

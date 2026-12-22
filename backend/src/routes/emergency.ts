@@ -36,8 +36,17 @@ export function emergencyRoutes(c: Container): Router {
     const parsed = z.object({ title: z.string().min(1), message: z.string().default(''), severity }).safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ success: false, message: 'title é obrigatório.' });
     const r = await c.emergency.dispatch(parsed.data);
-    const sent = Object.values(r).includes('sent');
-    res.json({ success: sent || Object.values(r).every((s) => s !== 'failed'), message: `Telegram=${r.telegram}, WhatsApp=${r.whatsapp}, Ligação=${r.call}`, ...r });
+    const statuses = Object.values(r);
+    const sent = statuses.includes('sent');
+    const duplicate = !sent && statuses.includes('skipped_duplicate');
+    const detail = `Telegram=${r.telegram}, WhatsApp=${r.whatsapp}, Ligação=${r.call}`;
+    // Sucesso só quando algum canal realmente enviou; duplicata recente não é falha, mas é dita.
+    const message = sent
+      ? `Alerta enviado (${detail}).`
+      : duplicate
+        ? `Alerta idêntico já enviado há pouco; não reenviado (${detail}).`
+        : `Nenhum canal enviou o alerta (${detail}). Verifique o canal ativo e a severidade mínima em Alertas.`;
+    res.json({ success: sent || duplicate, message, ...r });
   });
 
   router.get('/telegram', (_req, res) => res.json(getTelegramPublicConfig()));

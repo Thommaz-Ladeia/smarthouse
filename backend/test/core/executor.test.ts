@@ -84,4 +84,15 @@ describe('Executor', () => {
     expect(core.executor.catalog().some((t) => t.name === 'devices_ping')).toBe(true);
     expect((await core.executor.execute('devices_ping', {})).message).toBe('pong');
   });
+
+  it('devices_get_status/devices_list não expõem config (chaves de pareamento)', async () => {
+    core.store.upsert({ ...device('tv', 'TV Sala'), config: { clientKey: 'segredo-123' } });
+    const one = await core.executor.execute('devices_get_status', { deviceId: 'tv' });
+    const all = await core.executor.execute('devices_get_status', {});
+    const list = await core.executor.execute('devices_list', {});
+    for (const r of [one, all, list]) {
+      expect(r.message).not.toContain('segredo-123');
+      expect(JSON.stringify(r.data ?? null)).not.toContain('segredo-123');
+    }
+  });
 });

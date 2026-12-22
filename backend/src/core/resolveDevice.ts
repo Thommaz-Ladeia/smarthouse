@@ -6,6 +6,12 @@ export type ResolveResult =
 
 const STOPWORDS = new Set(['a', 'o', 'as', 'os', 'da', 'do', 'das', 'dos', 'de', 'na', 'no', 'em', 'e']);
 
+/** Cômodos comuns: se o pedido cita um deles, só servem dispositivos daquele cômodo. */
+const DEFAULT_ROOM_WORDS = [
+  'sala', 'quarto', 'cozinha', 'banheiro', 'escritorio', 'varanda', 'garagem', 'corredor', 'lavanderia',
+  'jardim', 'suite', 'closet', 'entrada', 'quintal', 'area', 'porao', 'sotao', 'hall', 'copa', 'despensa',
+];
+
 export function normalizeText(text: string): string {
   return text
     .normalize('NFD')
@@ -24,11 +30,13 @@ function tokens(text: string): string[] {
 /**
  * Resolve qual dispositivo uma chamada quer atingir.
  * deviceId exato vence; depois `target` em texto livre comparado com nome, cômodo e tags.
+ * Cômodo citado no target precisa casar (lista padrão + `knownRooms` do cadastro).
  * Nunca escolhe ao acaso: empate ou falta de referência com vários dispositivos é `ambiguous`.
  */
 export function resolveDevice(
   devices: DeviceInstance[],
-  ref: { deviceId?: string; target?: string }
+  ref: { deviceId?: string; target?: string },
+  opts: { knownRooms?: string[] } = {}
 ): ResolveResult {
   if (ref.deviceId) {
     const exact = devices.find((d) => d.id === ref.deviceId);
@@ -44,10 +52,14 @@ export function resolveDevice(
   }
 
   const wanted = tokens(ref.target);
+  // Cômodos citados no pedido são obrigatórios: "luz da sala" nunca cai na "Luz do Quarto".
+  const roomWords = new Set([...DEFAULT_ROOM_WORDS, ...(opts.knownRooms ?? []).flatMap(tokens)]);
+  const wantedRooms = wanted.filter((t) => roomWords.has(t));
   const scored = devices
     .map((device) => {
       const haystack = new Set(tokens([device.name, device.room ?? '', ...(device.tags ?? []), device.id].join(' ')));
-      const score = wanted.filter((t) => haystack.has(t)).length;
+      const roomsOk = wantedRooms.every((t) => haystack.has(t));
+      const score = roomsOk ? wanted.filter((t) => haystack.has(t)).length : 0;
       return { device, score };
     })
     .filter((s) => s.score > 0)

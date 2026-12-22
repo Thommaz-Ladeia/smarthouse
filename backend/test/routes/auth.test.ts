@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TEST_INTERNAL_SECRET, TEST_PASSWORD } from '../helpers/auth';
 import { createApp } from '../../src/app';
 import { buildContainer } from '../../src/container';
@@ -47,5 +47,30 @@ describe('auth', () => {
     a.get('/x', requireAuthOrInternal, (_req, res) => res.json({ ok: true }));
     expect((await request(a).get('/x').set('x-internal-secret', TEST_INTERNAL_SECRET)).status).toBe(200);
     expect((await request(a).get('/x').set('x-internal-secret', 'errado')).status).toBe(401);
+  });
+
+  it('X-Forwarded-For forjado não contorna o limite de login (sem TRUST_PROXY)', async () => {
+    const a = app();
+    let last = 0;
+    for (let i = 0; i < 11; i++) {
+      last = (await request(a).post('/api/auth/login').set('X-Forwarded-For', `10.0.0.${i}`).send({ username: 'admin', password: 'x' })).status;
+    }
+    expect(last).toBe(429);
+  });
+
+  it('INTERNAL_SECRET curto gera aviso em vez de ser ignorado em silêncio', async () => {
+    const { getInternalSecret, resetInternalSecretForTests } = await import('../../src/middlewares/internalSecret');
+    const prev = process.env.INTERNAL_SECRET;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      process.env.INTERNAL_SECRET = 'curto';
+      resetInternalSecretForTests();
+      getInternalSecret();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('INTERNAL_SECRET'));
+    } finally {
+      process.env.INTERNAL_SECRET = prev;
+      resetInternalSecretForTests();
+      warn.mockRestore();
+    }
   });
 });

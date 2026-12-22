@@ -1,3 +1,5 @@
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { McpProcessClient } from '../../src/services/mcpProcessClient';
@@ -35,5 +37,30 @@ describe('McpProcessClient', () => {
   it('listTools', async () => {
     client = new McpProcessClient('echo', ECHO);
     expect((await client.listTools()).map((t) => t.name)).toEqual(['echo']);
+  });
+
+  it('erro no stdin/processo filho (EPIPE, spawn) é tratado e rejeita pendentes', async () => {
+    client = new McpProcessClient('echo', ECHO, 5000);
+    await client.listTools();
+    const internals = client as unknown as { child: { stdin: NodeJS.EventEmitter } & NodeJS.EventEmitter };
+    const child = internals.child;
+    const pending = client.callTool('hang', {});
+    expect(() => child.stdin.emit('error', Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }))).not.toThrow();
+    expect(() => child.emit('error', new Error('spawn falhou'))).not.toThrow();
+    const r = await pending;
+    expect(r.success).toBe(false);
+    expect(await client.callTool('echo', { ok: 1 })).toEqual({ success: true, text: '{"ok":1}' });
+  });
+
+  it('timeout no initialize encerra o processo filho antigo', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-mcp-'));
+    const script = path.join(dir, 'hang.js');
+    const pidFile = path.join(dir, 'pid');
+    fs.writeFileSync(script, `require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setInterval(() => {}, 1000);`);
+    client = new McpProcessClient('hang', script, 300);
+    expect((await client.callTool('x', {})).success).toBe(false);
+    const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+    await new Promise((res) => setTimeout(res, 200));
+    expect(() => process.kill(pid, 0)).toThrow();
   });
 });

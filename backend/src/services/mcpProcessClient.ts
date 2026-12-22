@@ -54,16 +54,21 @@ export class McpProcessClient {
         // linha não-JSON no stdout: ignora
       }
     });
-    child.on('exit', () => {
+    // Falha do processo (exit, erro de spawn, EPIPE no stdin): rejeita pendentes e libera para reinício.
+    const fail = (reason: string) => {
       if (this.child !== child) return;
       this.child = null;
       this.ready = null;
       for (const p of this.pending.values()) {
         clearTimeout(p.timer);
-        p.reject(new Error(`Servidor MCP '${this.name}' encerrou inesperadamente.`));
+        p.reject(new Error(reason));
       }
       this.pending.clear();
-    });
+      if (child.exitCode === null) child.kill();
+    };
+    child.on('exit', () => fail(`Servidor MCP '${this.name}' encerrou inesperadamente.`));
+    child.on('error', (err) => fail(`Servidor MCP '${this.name}' falhou: ${err.message}`));
+    child.stdin.on('error', (err) => fail(`Servidor MCP '${this.name}' fechou a entrada: ${err.message}`));
     this.ready = this.request('initialize', {
       protocolVersion: '2024-11-05',
       capabilities: {},
@@ -72,6 +77,11 @@ export class McpProcessClient {
       child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
     });
     this.ready.catch(() => {
+      // initialize falhou (ex.: timeout): não deixa o filho órfão — a próxima chamada cria outro.
+      if (this.child === child) {
+        this.child = null;
+        child.kill();
+      }
       this.ready = null;
     });
     return this.ready;

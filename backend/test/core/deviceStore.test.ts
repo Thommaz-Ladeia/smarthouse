@@ -54,4 +54,11 @@ describe('DeviceStore', () => {
     expect(store.remove('tv-1')).toBe(true);
     expect(store.remove('tv-1')).toBe(false);
   });
+
+  it('data/devices.example.json copiado como devices.json carrega os exemplos', () => {
+    const file = path.join(tmpDir(), 'devices.json');
+    fs.copyFileSync(path.resolve(__dirname, '../../data/devices.example.json'), file);
+    const store = new DeviceStore(file);
+    expect(store.list().map((d) => d.id)).toEqual(['tuya-light-luz-da-sala', 'example-switch-tomada-do-quarto']);
+  });
 });

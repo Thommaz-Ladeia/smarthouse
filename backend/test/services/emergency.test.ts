@@ -56,4 +56,14 @@ describe('EmergencyService', () => {
     expect(trig.body.success).toBe(true);
     expect((await request(app).post('/api/emergency/trigger').send({ title: 'x', message: 'y' })).status).toBe(401);
   });
+
+  it('trigger sem nenhum canal enviado responde success:false', async () => {
+    const c = buildContainer({ dataDir: tmpDir() });
+    c.emergency.updateConfig({ activeChannel: 'whatsapp', whatsappEnabled: false });
+    const app = createApp(c);
+    const r = await request(app).post('/api/emergency/trigger').set('x-internal-secret', TEST_INTERNAL_SECRET).send({ title: 'Invasão', message: 'm', severity: 'critical' });
+    expect(r.body.success).toBe(false);
+    const low = await request(app).post('/api/emergency/trigger').set('x-internal-secret', TEST_INTERNAL_SECRET).send({ title: 'Leve', message: 'm', severity: 'warning' });
+    expect(low.body.success).toBe(false);
+  });
 });

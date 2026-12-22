@@ -13,6 +13,11 @@ import { HistoryStore } from './core/historyStore';
 import { SseHub } from './core/sseHub';
 import { SnapshotStore } from './services/snapshots';
 import { LightAutoOff } from './services/lightAutoOff';
+import { EmergencyService } from './services/emergencyService';
+import { McpProcessClient } from './services/mcpProcessClient';
+import { buildStatusReport } from './services/statusReport';
+import { initTelegram } from './integrations/telegram';
+import { getInternalSecret } from './middlewares/internalSecret';
 import { z } from 'zod';
 import type { Driver, DriverContext } from './core/types';
 
@@ -34,6 +39,16 @@ export interface Container {
   sse: SseHub;
   snapshots: SnapshotStore;
   lights: LightAutoOff;
+  emergency: EmergencyService;
+  mcpNotifications: McpProcessClient;
+  mcpVision: McpProcessClient;
+  /** Gera o relatório de status (a camada de IA pode substituir por uma versão com análise). */
+  buildReport: (note?: string) => Promise<string>;
+}
+
+/** Caminho do servidor MCP compilado (funciona rodando de src/ via ts-node ou de dist/). */
+export function mcpServerPath(name: string): string {
+  return path.resolve(__dirname, '..', 'dist', 'mcp-servers', name, 'index.js');
 }
 
 export function buildContainer(opts: ContainerOptions): Container {
@@ -54,6 +69,15 @@ export function buildContainer(opts: ContainerOptions): Container {
   const alerts = new AlertsStore(path.join(opts.dataDir, 'alerts.json'), events);
   const history = new HistoryStore(path.join(opts.dataDir, 'history.json'));
   const sse = new SseHub();
+  initTelegram(opts.dataDir);
+  const emergency = new EmergencyService(opts.dataDir);
+  const mcpEnv = {
+    INTERNAL_SECRET: getInternalSecret(),
+    BACKEND_URL: process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 8080}`,
+    SMARTFRANK_DATA_DIR: opts.dataDir,
+  };
+  const mcpNotifications = new McpProcessClient('notifications', mcpServerPath('notifications'), 30_000, mcpEnv);
+  const mcpVision = new McpProcessClient('vision', mcpServerPath('vision'), 60_000, mcpEnv);
   ctx.alert = (a) => alerts.add(a);
   ctx.execute = (name, args) => executor.execute(name, args);
 
@@ -101,7 +125,7 @@ export function buildContainer(opts: ContainerOptions): Container {
     }
   );
 
-  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots, lights: new LightAutoOff({ store, registry, executor }) };
+  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots, lights: new LightAutoOff({ store, registry, executor }), emergency, mcpNotifications, mcpVision, buildReport: async (note) => buildStatusReport({ store, alerts, registry }, note) };
 }
 
 /** Inicializa cada driver e sincroniza o estado dos dispositivos. Falha de um driver não derruba o boot. */

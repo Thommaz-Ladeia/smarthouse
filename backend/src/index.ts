@@ -26,3 +26,11 @@ app.listen(port, async () => {
   startPresenceService(container, container.lights);
   await initDrivers(container);
 });
+
+const shutdown = () => {
+  container.mcpNotifications.shutdown();
+  container.mcpVision.shutdown();
+  process.exit(0);
+};
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

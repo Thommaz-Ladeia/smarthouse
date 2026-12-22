@@ -12,6 +12,7 @@ import { devicesRoutes } from './routes/devices';
 import { mcpRoutes } from './routes/mcp';
 import { eventsRoutes } from './routes/events';
 import { emergencyRoutes } from './routes/emergency';
+import { chatRoutes } from './routes/chat';
 
 const DEFAULT_ORIGINS = [
   'http://localhost:3001',
@@ -86,6 +87,7 @@ export function createApp(c: Container): express.Express {
   app.use('/api/devices', requireAuth, jsonSmall, devicesRoutes(c));
   app.use('/api/mcp', requireAuthOrInternal, jsonSmall, mcpRoutes(c));
   app.use('/api/events', requireAuthOrInternal, jsonSmall, eventsRoutes(c));
+  app.use('/api/chat', requireAuth, jsonSmall, chatRoutes(c));
   app.use('/api/emergency', requireAuthOrInternal, jsonSmall, emergencyRoutes(c));
 
   // Rotas específicas de cada driver: /api/drivers/<type>/*

@@ -17,6 +17,8 @@ import { EmergencyService } from './services/emergencyService';
 import { McpProcessClient } from './services/mcpProcessClient';
 import { buildStatusReport } from './services/statusReport';
 import { initTelegram } from './integrations/telegram';
+import { InstructionsStore } from './ai/customInstructions';
+import { ThoughtLogStore } from './ai/thoughtLog';
 import { getInternalSecret } from './middlewares/internalSecret';
 import { z } from 'zod';
 import type { Driver, DriverContext } from './core/types';
@@ -44,6 +46,8 @@ export interface Container {
   mcpVision: McpProcessClient;
   /** Gera o relatório de status (a camada de IA pode substituir por uma versão com análise). */
   buildReport: (note?: string) => Promise<string>;
+  instructions: InstructionsStore;
+  thoughts: ThoughtLogStore;
 }
 
 /** Caminho do servidor MCP compilado (funciona rodando de src/ via ts-node ou de dist/). */
@@ -125,7 +129,7 @@ export function buildContainer(opts: ContainerOptions): Container {
     }
   );
 
-  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots, lights: new LightAutoOff({ store, registry, executor }), emergency, mcpNotifications, mcpVision, buildReport: async (note) => buildStatusReport({ store, alerts, registry }, note) };
+  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots, lights: new LightAutoOff({ store, registry, executor }), emergency, mcpNotifications, mcpVision, buildReport: async (note) => buildStatusReport({ store, alerts, registry }, note), instructions: new InstructionsStore(opts.dataDir), thoughts: new ThoughtLogStore(events) };
 }
 
 /** Inicializa cada driver e sincroniza o estado dos dispositivos. Falha de um driver não derruba o boot. */

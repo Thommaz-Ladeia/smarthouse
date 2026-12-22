@@ -15,10 +15,13 @@ import { SnapshotStore } from './services/snapshots';
 import { LightAutoOff } from './services/lightAutoOff';
 import { EmergencyService } from './services/emergencyService';
 import { McpProcessClient } from './services/mcpProcessClient';
-import { buildStatusReport } from './services/statusReport';
 import { initTelegram } from './integrations/telegram';
 import { InstructionsStore } from './ai/customInstructions';
 import { ThoughtLogStore } from './ai/thoughtLog';
+import { ScheduledTasks } from './ai/scheduledTasks';
+import { AgenticEngine } from './ai/agenticEngine';
+import { DailyReportService } from './ai/dailyReport';
+import { StatusReportAgent } from './ai/statusReportAgent';
 import { getInternalSecret } from './middlewares/internalSecret';
 import { z } from 'zod';
 import type { Driver, DriverContext } from './core/types';
@@ -48,6 +51,10 @@ export interface Container {
   buildReport: (note?: string) => Promise<string>;
   instructions: InstructionsStore;
   thoughts: ThoughtLogStore;
+  tasks: ScheduledTasks;
+  agentic: AgenticEngine;
+  dailyReport: DailyReportService;
+  statusAgent: StatusReportAgent;
 }
 
 /** Caminho do servidor MCP compilado (funciona rodando de src/ via ts-node ou de dist/). */
@@ -129,7 +136,43 @@ export function buildContainer(opts: ContainerOptions): Container {
     }
   );
 
-  return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse, snapshots, lights: new LightAutoOff({ store, registry, executor }), emergency, mcpNotifications, mcpVision, buildReport: async (note) => buildStatusReport({ store, alerts, registry }, note), instructions: new InstructionsStore(opts.dataDir), thoughts: new ThoughtLogStore(events) };
+  const base = {
+    dataDir: opts.dataDir,
+    events,
+    store,
+    registry,
+    ctx,
+    executor,
+    alerts,
+    history,
+    sse,
+    snapshots,
+    lights: new LightAutoOff({ store, registry, executor }),
+    emergency,
+    mcpNotifications,
+    mcpVision,
+    instructions: new InstructionsStore(opts.dataDir),
+    thoughts: new ThoughtLogStore(events),
+    tasks: new ScheduledTasks(),
+  };
+  const statusAgent = new StatusReportAgent(base);
+  const dailyReport = new DailyReportService(base);
+  const agentic = new AgenticEngine(base);
+  const c: Container = { ...base, statusAgent, dailyReport, agentic, buildReport: (note) => statusAgent.buildReport(note) };
+
+  executor.registerGenericTool(
+    {
+      name: 'devices_generate_daily_report',
+      description: 'Gera o relatório consolidado do dia (dispositivos, presenças, alertas e sugestões da IA).',
+      kind: 'query',
+      inputSchema: zodToJsonSchema(z.object({ sendNotifications: z.boolean().optional().describe('Também enviar no Telegram') })),
+    },
+    async (args) => {
+      const r = await dailyReport.generate({ sendNotifications: args.sendNotifications === true });
+      return { success: true, message: r.fullFormattedText, data: r };
+    }
+  );
+  return c;
 }
 
 /** Inicializa cada driver e sincroniza o estado dos dispositivos. Falha de um driver não derruba o boot. */

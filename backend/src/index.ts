@@ -24,10 +24,17 @@ const app = createApp(container);
 app.listen(port, async () => {
   console.log(`⚡ [SERVER] smartfrank rodando em http://localhost:${port}`);
   startPresenceService(container, container.lights);
+  container.agentic.start();
+  container.dailyReport.startScheduler();
+  container.statusAgent.start();
   await initDrivers(container);
 });
 
 const shutdown = () => {
+  container.agentic.stop();
+  container.dailyReport.stop();
+  container.statusAgent.stop();
+  container.tasks.stopAll();
   container.mcpNotifications.shutdown();
   container.mcpVision.shutdown();
   process.exit(0);

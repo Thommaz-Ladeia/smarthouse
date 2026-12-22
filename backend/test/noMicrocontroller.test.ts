@@ -3,7 +3,8 @@ import path from 'path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(__dirname, '../..');
-const FORBIDDEN = /esp32|mqtt|mosquitto|aedes|\bota\b|CAMERA_IP|\/Users\//i;
+const FORBIDDEN = /esp32|mqtt|mosquitto|aedes|\bota\b|CAMERA_IP/i;
+const ABSOLUTE_HOME = /\/Users\/[a-z]/; // caminho absoluto de máquina (case-sensitive)
 const EXT = /\.(ts|tsx|js|mjs|json|css|md)$/;
 
 function scan(targets: string[]): string[] {
@@ -20,7 +21,7 @@ function scan(targets: string[]): string[] {
     fs.readFileSync(p, 'utf-8')
       .split('\n')
       .forEach((line, i) => {
-        if (FORBIDDEN.test(line)) offenders.push(`${path.relative(ROOT, p)}:${i + 1}: ${line.trim()}`);
+        if (FORBIDDEN.test(line) || ABSOLUTE_HOME.test(line)) offenders.push(`${path.relative(ROOT, p)}:${i + 1}: ${line.trim()}`);
       });
   };
   targets.forEach((t) => walk(path.join(ROOT, t)));

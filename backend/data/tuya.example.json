@@ -1,0 +1,6 @@
+{
+  "clientId": "seu_tuya_client_id",
+  "clientSecret": "seu_tuya_client_secret",
+  "uid": "uid_da_conta_tuya",
+  "endpoint": "https://openapi.tuyaus.com"
+}

@@ -3,9 +3,10 @@
  */
 import type { Driver } from '../core/types';
 import { exampleSwitch } from './example-switch';
+import { tuyaLight } from './tuya-light';
 
 export function loadDrivers(env: NodeJS.ProcessEnv = process.env): Driver[] {
-  const drivers: Driver[] = [];
+  const drivers: Driver[] = [tuyaLight];
   if (env.SMARTFRANK_EXAMPLE_DRIVER === '1') drivers.push(exampleSwitch);
   return drivers;
 }

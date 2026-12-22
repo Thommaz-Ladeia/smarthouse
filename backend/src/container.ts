@@ -52,6 +52,8 @@ export function buildContainer(opts: ContainerOptions): Container {
   const alerts = new AlertsStore(path.join(opts.dataDir, 'alerts.json'), events);
   const history = new HistoryStore(path.join(opts.dataDir, 'history.json'));
   const sse = new SseHub();
+  ctx.alert = (a) => alerts.add(a);
+  ctx.execute = (name, args) => executor.execute(name, args);
 
   // Estado → barramento → SSE + histórico
   store.setOnChange((d) => events.emit('device_state', { deviceId: d.id, state: d.state }));

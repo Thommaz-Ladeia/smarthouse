@@ -81,6 +81,10 @@ export interface DriverContext {
   dataDir: string;
   log: (msg: string) => void;
   snapshots?: SnapshotStoreLike;
+  /** Registra um alerta (preenchido pelo container). */
+  alert?: (a: Omit<AlertRecord, 'id' | 'at'>) => AlertRecord;
+  /** Executa qualquer ferramenta do catálogo (preenchido pelo container). */
+  execute?: (toolName: string, args: Record<string, unknown>) => Promise<CapabilityResult>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -95,3 +95,27 @@ export function buildContainer(opts: ContainerOptions): Container {
 
   return { dataDir: opts.dataDir, events, store, registry, ctx, executor, alerts, history, sse };
 }
+
+/** Inicializa cada driver e sincroniza o estado dos dispositivos. Falha de um driver não derruba o boot. */
+export async function initDrivers(c: Container): Promise<void> {
+  for (const driver of c.registry.list()) {
+    try {
+      await driver.init?.(c.ctx);
+    } catch (err) {
+      console.warn(`⚠️ [DRIVER ${driver.type}] Falha na inicialização: ${(err as Error).message}`);
+    }
+    if (!driver.refreshState) continue;
+    for (const device of c.store.list({ driverType: driver.type })) {
+      driver
+        .refreshState(device, c.ctx)
+        .then((state) => {
+          c.store.setOnline(device.id, true);
+          c.store.patchState(device.id, state);
+        })
+        .catch((err) => {
+          c.store.setOnline(device.id, false);
+          console.warn(`⚠️ [DRIVER ${driver.type}] ${device.name}: ${(err as Error).message}`);
+        });
+    }
+  }
+}

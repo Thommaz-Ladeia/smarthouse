@@ -1,0 +1,11 @@
+/**
+ * Registro de drivers do smartfrank — o ÚNICO ponto do núcleo a editar para adicionar um driver.
+ */
+import type { Driver } from '../core/types';
+import { exampleSwitch } from './example-switch';
+
+export function loadDrivers(env: NodeJS.ProcessEnv = process.env): Driver[] {
+  const drivers: Driver[] = [];
+  if (env.SMARTFRANK_EXAMPLE_DRIVER === '1') drivers.push(exampleSwitch);
+  return drivers;
+}

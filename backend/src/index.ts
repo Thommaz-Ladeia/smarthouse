@@ -3,6 +3,8 @@ dotenv.config();
 
 import path from 'path';
 import { createApp } from './app';
+import { loadDrivers } from './drivers';
+import { initDrivers } from './container';
 import { buildContainer } from './container';
 import { validateAuthEnv } from './services/userService';
 
@@ -15,9 +17,10 @@ try {
 }
 
 const port = Number(process.env.PORT || 8080);
-const container = buildContainer({ dataDir: path.join(__dirname, '../data') });
+const container = buildContainer({ dataDir: path.join(__dirname, '../data'), drivers: loadDrivers() });
 const app = createApp(container);
 
-app.listen(port, () => {
+app.listen(port, async () => {
   console.log(`⚡ [SERVER] smartfrank rodando em http://localhost:${port}`);
+  await initDrivers(container);
 });

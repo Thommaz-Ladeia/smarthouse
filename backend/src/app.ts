@@ -7,7 +7,9 @@ import healthRoutes from './routes/health';
 import { realtimeRoutes } from './routes/realtime';
 import { alertsRoutes, historyRoutes } from './routes/history';
 import { authRoutes } from './routes/auth';
-import { requireAuth, requireAuthOrQueryToken } from './middlewares/auth';
+import { requireAuth, requireAuthOrInternal, requireAuthOrQueryToken } from './middlewares/auth';
+import { devicesRoutes } from './routes/devices';
+import { mcpRoutes } from './routes/mcp';
 
 const DEFAULT_ORIGINS = [
   'http://localhost:3001',
@@ -79,6 +81,15 @@ export function createApp(c: Container): express.Express {
   app.use('/api/realtime', requireAuthOrQueryToken, realtimeRoutes(c));
   app.use('/api/alerts', requireAuth, jsonSmall, alertsRoutes(c));
   app.use('/api/history', requireAuth, jsonSmall, historyRoutes(c));
+  app.use('/api/devices', requireAuth, jsonSmall, devicesRoutes(c));
+  app.use('/api/mcp', requireAuthOrInternal, jsonSmall, mcpRoutes(c));
+
+  // Rotas específicas de cada driver: /api/drivers/<type>/*
+  // (autenticação fica a cargo do driver: rotas de mídia aceitam ?token=)
+  const jsonLarge = express.json({ limit: '15mb' });
+  for (const driver of c.registry.list()) {
+    if (driver.routes) app.use(`/api/drivers/${driver.type}`, jsonLarge, driver.routes(c.ctx));
+  }
 
   return app;
 }

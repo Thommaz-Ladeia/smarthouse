@@ -53,6 +53,13 @@ describe('/api/vision', () => {
     expect(spy).toHaveBeenCalledWith('vision_analyze_security', { prompt: 'portas' });
   });
 
+  it('GET /persons?photos=1 pede as fotos ao MCP', async () => {
+    const { c, app } = setup();
+    const spy = vi.spyOn(c.mcpVision, 'callTool').mockResolvedValue({ success: true, text: JSON.stringify({ success: true, persons: [] }) });
+    await request(app).get('/api/vision/persons?photos=1').set('Authorization', `Bearer ${token}`);
+    expect(spy).toHaveBeenCalledWith('vision_list_registered_persons', { includePhotos: true });
+  });
+
   it('falha do MCP vira success:false legível; register valida campos; sem token → 401', async () => {
     const { c, app } = setup();
     vi.spyOn(c.mcpVision, 'callTool').mockResolvedValue({ success: false, text: 'GEMINI_API_KEY não configurada' });

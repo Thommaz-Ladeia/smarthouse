@@ -47,7 +47,7 @@ export function visionRoutes(c: Container): Router {
     res.json({ success: true, imageBase64: `data:image/jpeg;base64,${frame}` });
   });
 
-  router.get('/persons', (_req, res) => relay(c, res, 'vision_list_registered_persons', {}));
+  router.get('/persons', (req, res) => relay(c, res, 'vision_list_registered_persons', req.query.photos === '1' ? { includePhotos: true } : {}));
   router.delete('/persons/:name', (req, res) => relay(c, res, 'vision_delete_person', { name: req.params.name }));
 
   router.post('/register', (req, res) => {

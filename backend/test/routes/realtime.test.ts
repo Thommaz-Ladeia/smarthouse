@@ -5,6 +5,7 @@ import { createApp } from '../../src/app';
 import { buildContainer } from '../../src/container';
 import { device } from '../helpers/fakeDriver';
 import { tmpDir } from '../helpers/tmp';
+import { testToken } from '../helpers/auth';
 
 let server: http.Server | null = null;
 afterEach(() => {
@@ -19,10 +20,11 @@ describe('GET /api/realtime/stream', () => {
     c.store.upsert(device('l1', 'Luz Sala'));
     server = createApp(c).listen(0);
     const port = (server.address() as AddressInfo).port;
+    const token = await testToken();
 
     const body = await new Promise<{ type: string; chunk: string }>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('timeout')), 2000);
-      http.get(`http://127.0.0.1:${port}/api/realtime/stream`, (res) => {
+      http.get(`http://127.0.0.1:${port}/api/realtime/stream?token=${token}`, (res) => {
         let buf = '';
         res.on('data', (d: Buffer) => {
           buf += d.toString();

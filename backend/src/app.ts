@@ -6,6 +6,8 @@ import type { Container } from './container';
 import healthRoutes from './routes/health';
 import { realtimeRoutes } from './routes/realtime';
 import { alertsRoutes, historyRoutes } from './routes/history';
+import { authRoutes } from './routes/auth';
+import { requireAuth, requireAuthOrQueryToken } from './middlewares/auth';
 
 const DEFAULT_ORIGINS = [
   'http://localhost:3001',
@@ -73,9 +75,10 @@ export function createApp(c: Container): express.Express {
   const jsonSmall = express.json({ limit: '200kb' });
 
   app.use('/health', healthRoutes);
-  app.use('/api/realtime', realtimeRoutes(c));
-  app.use('/api/alerts', jsonSmall, alertsRoutes(c));
-  app.use('/api/history', jsonSmall, historyRoutes(c));
+  app.use('/api/auth', jsonSmall, authRoutes());
+  app.use('/api/realtime', requireAuthOrQueryToken, realtimeRoutes(c));
+  app.use('/api/alerts', requireAuth, jsonSmall, alertsRoutes(c));
+  app.use('/api/history', requireAuth, jsonSmall, historyRoutes(c));
 
   return app;
 }

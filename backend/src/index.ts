@@ -4,6 +4,15 @@ dotenv.config();
 import path from 'path';
 import { createApp } from './app';
 import { buildContainer } from './container';
+import { validateAuthEnv } from './services/userService';
+
+try {
+  validateAuthEnv();
+} catch (err) {
+  console.error('❌ [BOOT] Configuração de autenticação inválida:', (err as Error).message);
+  console.error('   Defina ADMIN_USERNAME, ADMIN_PASSWORD_HASH e JWT_SECRET no backend/.env (veja .env.example).');
+  process.exit(1);
+}
 
 const port = Number(process.env.PORT || 8080);
 const container = buildContainer({ dataDir: path.join(__dirname, '../data') });

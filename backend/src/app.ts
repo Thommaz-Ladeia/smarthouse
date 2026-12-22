@@ -14,6 +14,7 @@ import { eventsRoutes } from './routes/events';
 import { emergencyRoutes } from './routes/emergency';
 import { chatRoutes } from './routes/chat';
 import { agenticRoutes } from './routes/agentic';
+import { visionRoutes } from './routes/vision';
 
 const DEFAULT_ORIGINS = [
   'http://localhost:3001',
@@ -90,6 +91,7 @@ export function createApp(c: Container): express.Express {
   app.use('/api/events', requireAuthOrInternal, jsonSmall, eventsRoutes(c));
   app.use('/api/chat', requireAuth, jsonSmall, chatRoutes(c));
   app.use('/api/agentic', requireAuth, jsonSmall, agenticRoutes(c));
+  app.use('/api/vision', requireAuthOrInternal, express.json({ limit: '15mb' }), visionRoutes(c));
   app.use('/api/emergency', requireAuthOrInternal, jsonSmall, emergencyRoutes(c));
 
   // Rotas específicas de cada driver: /api/drivers/<type>/*
